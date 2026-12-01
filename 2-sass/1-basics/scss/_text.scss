@@ -1,3 +1,5 @@
+// Partial: başında _ olduğu için tek başına CSS dosyası üretmez.
+// main.scss içinde @use "text"; ile çağrılır.
 h1,
 h2,
 h3,

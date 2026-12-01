@@ -12,12 +12,23 @@ html {
   scroll-behavior: smooth;
 }
 
+::selection {
+  background-color: $color-primary;
+  color: $color-text;
+}
+
+:focus-visible {
+  outline: 2px solid $color-primary;
+  outline-offset: 3px;
+}
+
 body {
   background-color: $color-background;
   color: $color-text;
   font-family: $font-sans;
   line-height: 1.6;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
 img {

@@ -16,6 +16,14 @@
   justify-content: space-between;
 }
 
+// Gradient yazı (hero ve sayfa başlıklarında tekrar ediyordu)
+@mixin gradient-text($from, $to, $stop: 0%) {
+  background: linear-gradient(to right, $from $stop, $to);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
 // =====================
 // Responsive Mixins
 // Farklı ekran boyutlarına kullanıcak

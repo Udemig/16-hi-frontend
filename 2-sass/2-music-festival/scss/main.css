@@ -9,12 +9,23 @@ html {
   scroll-behavior: smooth;
 }
 
+::selection {
+  background-color: #ff4d8d;
+  color: #ffffff;
+}
+
+:focus-visible {
+  outline: 2px solid #ff4d8d;
+  outline-offset: 3px;
+}
+
 body {
   background-color: #09090b;
   color: #ffffff;
   font-family: "Inter", sans-serif;
   line-height: 1.6;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
 img {
@@ -83,6 +94,7 @@ header {
   width: 100%;
   z-index: 100;
   padding: 2rem 0;
+  background: linear-gradient(to bottom, rgba(9, 9, 11, 0.8), transparent);
 }
 header div {
   display: flex;
@@ -97,6 +109,7 @@ header .logo {
   font-weight: 900;
   letter-spacing: 2px;
   color: #ff4d8d;
+  text-shadow: 0 0 20px rgba(255, 77, 141, 0.6);
 }
 header nav {
   display: flex;
@@ -113,7 +126,7 @@ header nav a {
   font-weight: 500;
   transition: color 0.3s ease;
 }
-header nav a:hover, header nav a.active {
+header nav a:not(.btn):hover, header nav a:not(.btn).active {
   color: #ff4d8d;
 }
 header .btn {
@@ -152,9 +165,9 @@ header .btn {
   color: #ffffff;
 }
 .btn-primary:hover {
-  background-color: rgb(255, 26, 108.3370786517);
+  background-color: rgb(100%, 10.1960784314%, 42.485128883%);
   transform: translateY(-2px);
-  color: white;
+  box-shadow: 0 10px 30px rgba(255, 77, 141, 0.35);
 }
 
 .btn-outline {
@@ -225,21 +238,28 @@ footer .copy {
 
 .artist-card {
   background-color: #15151a;
+  border: 1px solid #27272a;
   border-radius: 8px;
   overflow: hidden;
-  transition: transform 0.3s ease;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 .artist-card:hover {
   transform: translateY(-5px);
+  border-color: #ff4d8d;
+  box-shadow: 0 10px 30px rgba(255, 77, 141, 0.35);
+}
+.artist-card:hover img {
+  transform: scale(1.08);
 }
 .artist-card .img-wrapper {
   height: 250px;
+  overflow: hidden;
 }
 .artist-card .img-wrapper img {
   width: 100%;
   height: 100%;
-  -o-object-fit: cover;
-     object-fit: cover;
+  object-fit: cover;
+  transition: transform 0.5s ease;
 }
 .artist-card .content {
   padding: 2rem;
@@ -255,6 +275,7 @@ footer .copy {
 }
 
 .badge {
+  display: inline-block;
   padding: 2px 8px;
   border-radius: 4px;
   font-size: 0.75rem;
@@ -277,8 +298,8 @@ footer .copy {
 .page-header h1 {
   margin-bottom: 1rem;
   background: linear-gradient(to right, #ff4d8d 50%, #7c3aed);
+  background-clip: text;
   -webkit-background-clip: text;
-          background-clip: text;
   color: transparent;
 }
 .page-header p {
@@ -294,14 +315,15 @@ footer .copy {
   background-image: linear-gradient(to bottom, rgba(9, 9, 11, 0.5), #09090b), url("https://images.pexels.com/photos/1190298/pexels-photo-1190298.jpeg");
   background-size: cover;
   background-position: center;
+  background-attachment: fixed;
 }
 .hero h1 {
   margin-bottom: 2rem;
   text-transform: uppercase;
-  background: linear-gradient(to right, #fff, #ff4d8d);
-  color: transparent;
+  background: linear-gradient(to right, #fff 0%, #ff4d8d);
+  background-clip: text;
   -webkit-background-clip: text;
-          background-clip: text;
+  color: transparent;
 }
 .hero p {
   font-size: 1.25rem;
@@ -336,6 +358,7 @@ footer .copy {
 }
 .about img {
   border-radius: 8px;
+  box-shadow: 0 20px 50px rgba(124, 58, 237, 0.3);
 }
 
 .cta {
@@ -346,6 +369,14 @@ footer .copy {
 .cta h2 {
   font-size: 2.5rem;
   margin-bottom: 4rem;
+}
+.cta .btn-primary {
+  background-color: #ffffff;
+  color: #7c3aed;
+}
+.cta .btn-primary:hover {
+  background-color: #09090b;
+  color: #ffffff;
 }
 
 .pricing-grid {
@@ -364,10 +395,16 @@ footer .copy {
   padding: 4rem;
   text-align: center;
   border: 1px solid #27272a;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.pricing-grid .pricing-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(255, 77, 141, 0.35);
 }
 .pricing-grid .pricing-card.featured {
   border-color: #ff4d8d;
   transform: scale(1.05);
+  box-shadow: 0 10px 30px rgba(255, 77, 141, 0.35);
   background: linear-gradient(to bottom, #15151a, rgba(255, 77, 141, 0.1));
 }
 .pricing-grid .pricing-card h3 {
@@ -395,8 +432,13 @@ footer .copy {
 
 .faq-item {
   background-color: #15151a;
+  border: 1px solid #27272a;
   border-radius: 8px;
   margin-bottom: 1rem;
+  transition: border-color 0.3s ease;
+}
+.faq-item:hover, .faq-item[open] {
+  border-color: #ff4d8d;
 }
 .faq-item summary {
   padding: 2rem;
@@ -419,5 +461,7 @@ footer .copy {
 }
 .faq-item p {
   padding: 0rem 2rem 2rem;
-  color: #a1a1aa;
-}/*# sourceMappingURL=main.css.map */
+  color: #a1a1a1;
+}
+
+/*# sourceMappingURL=main.css.map */

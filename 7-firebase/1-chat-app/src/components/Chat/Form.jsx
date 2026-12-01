@@ -52,13 +52,14 @@ const Form = ({ user, room }) => {
       onSubmit={handleSubmit}
       className="flex items-center gap-2 sm:gap-3 p-3 bg-white border border-gray-200 shadow-sm mt-auto"
     >
-      <input
+      <textarea
         type="text"
         placeholder="Mesaj giriniz..."
         ref={inputRef}
         value={text}
         onChange={(e) => setText(e.target.value)}
-        className="flex-1 bg-gray-50 border border-gray-200 focus:bg-white focus:border-indigo-500 focus:ring-4 fovus:ring-indigo-500/10 rounded-xl px-4 py-3 outline-none transition-all"
+        aria-multiline="true"
+        className="flex-1 bg-gray-50 border border-gray-200 focus:bg-white focus:border-indigo-500 focus:ring-4 fovus:ring-indigo-500/10 rounded-xl px-4 py-3 outline-none transition-all resize-none"
       />
 
       <div className="relative flex items-center">

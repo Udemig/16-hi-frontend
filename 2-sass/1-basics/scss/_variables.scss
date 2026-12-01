@@ -1,5 +1,10 @@
-// Partials
-// scss'de bütün kodları tek bir dosyada yazmak yerine yan dosyalar oluşturup kodu daha organiz bir şekilde yönetmemizi sağlayan özellik
+// Değişkenler
+// $ ile başlar. Değeri bir kez tanımla, her yerde kullan.
 $arkaplan: black;
 $yazi: white;
 $bosluk: 10px;
+
+// Durum renkleri (alert ve butonlarda kullanılır)
+$basari: #15803d;
+$hata: #b91c1c;
+$uyari: #b45309;

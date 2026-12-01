@@ -2,14 +2,21 @@ import { useEffect, useRef, useState } from "react";
 import { db } from "./../../firebase/index";
 import { collection, onSnapshot, query, where, orderBy } from "firebase/firestore";
 import Message from "./Message";
+import Arrow from "./Arrow";
 
 const Messages = ({ user, room }) => {
   const [messages, setMessages] = useState([]);
   const [isAtBottom, setIsAtBottom] = useState(true);
+  const [unreadCount, setUnreadCount] = useState(0);
   const bottomRef = useRef(null);
+  const prevMessagesLength = useRef(0);
+  const audioRef = useRef(new Audio("/notification.mp3"));
 
   // veritabanındaki mesajlara abone ol
   useEffect(() => {
+    // oda değişince önceki odanın sayacını sıfırla
+    prevMessagesLength.current = 0;
+
     // kolleksiyonun referansını al
     const collectionRef = collection(db, "messages");
 
@@ -33,12 +40,33 @@ const Messages = ({ user, room }) => {
   useEffect(() => {
     if (messages.length < 1) return;
 
-    scrollToBottom();
+    // gönderilen son mesaja eriş
+    const lastMessage = messages.at(-1);
+    const isMine = lastMessage.author.id === user.uid;
+    const isNew = messages.length > prevMessagesLength.current;
+
+    // mesajı ben attıysam yada ama aşağıdaysam son mesaja odaklan
+    if (isMine || isAtBottom) {
+      scrollToBottom();
+    }
+
+    // başkasından yeni mesaj geldiyse
+    if (isNew && !isMine) {
+      // yukarı kaydırdığımızda yeni mesaj geldiyse
+      if (!isAtBottom) setUnreadCount((prev) => prev + 1);
+
+      // ilk yüklemede çalma, bildirim sesi çal
+      if (prevMessagesLength.current > 0) playSound();
+    }
+
+    // toplam mesaj sayısını tuttuğumuz sayacı güncelle
+    prevMessagesLength.current = messages.length;
   }, [messages]);
 
   // sayfadaki son mesaja kaydır
   const scrollToBottom = () => {
     bottomRef.current.scrollIntoView();
+    setUnreadCount(0);
   };
 
   // scrollbar kaydırılınca çalışır
@@ -50,6 +78,11 @@ const Messages = ({ user, room }) => {
 
     // kullanıcı sayfanın en alt kısmında mı
     setIsAtBottom(clientHeight + scrollTop >= scrollHeight - 250);
+  };
+
+  // bildirim sesini oynat
+  const playSound = () => {
+    audioRef.current.play().catch(() => {});
   };
 
   return (
@@ -66,6 +99,9 @@ const Messages = ({ user, room }) => {
       )}
       {/* sayfanın en aşağısı: kaydırma referansı için */}
       <div ref={bottomRef} />
+
+      {/* aşağıya Gitme butonu */}
+      <Arrow isAtBottom={isAtBottom} scrollToBottom={scrollToBottom} unreadCount={unreadCount} />
     </div>
   );
 };

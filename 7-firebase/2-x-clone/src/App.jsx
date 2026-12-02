@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Auth from "./pages/Auth";
 import Home from "./pages/Home";
+import Protected from "./components/auth/Protected";
 
 const App = () => {
   return (
@@ -8,7 +9,9 @@ const App = () => {
       <Routes>
         <Route path="/" element={<Auth />} />
 
-        <Route path="/home" element={<Home />} />
+        <Route element={<Protected />}>
+          <Route path="/home" element={<Home />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );

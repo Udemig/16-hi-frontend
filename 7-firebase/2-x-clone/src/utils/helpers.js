@@ -13,3 +13,14 @@ export const simplifyError = (errCode) => {
       return errCode;
   }
 };
+
+export const getUsername = (name) => {
+  return "@" + name?.toLowerCase().replaceAll(" ", "_");
+};
+
+// dosyanın medya tipini belirle
+export const getMediaType = (file) => {
+  const type = file?.type?.split("/")[0];
+
+  return ["image", "video", "audio"].includes(type) ? type : "not-supported";
+};

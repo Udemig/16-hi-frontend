@@ -1,6 +1,7 @@
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 import { storage } from "../firebase";
 import { getMediaType } from "../utils/helpers";
+import { toast } from "react-toastify";
 
 // medyayı storage'a yükle
 export const uploadMedia = async (file) => {
@@ -19,4 +20,16 @@ export const uploadMedia = async (file) => {
 
   // yüklenen medya'nın url'ini döndür
   return getDownloadURL(mediaRef);
+};
+
+// medyayı storage'dan kaldır
+export const deleteMedia = async (mediaUrl) => {
+  if (!mediaUrl) return;
+
+  try {
+    // storage, indirme url'inden doğrudan referans oluşturabilir
+    await deleteObject(ref(storage, mediaUrl));
+  } catch (error) {
+    toast.error("Medya silinirken bir sorun oluştu");
+  }
 };

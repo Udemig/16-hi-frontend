@@ -1,7 +1,16 @@
-import { addDoc, collection, doc, serverTimestamp, updateDoc } from "firebase/firestore";
+import {
+  addDoc,
+  collection,
+  doc,
+  serverTimestamp,
+  updateDoc,
+  arrayUnion,
+  arrayRemove,
+  deleteDoc,
+} from "firebase/firestore";
 import { db } from "./index";
 import { getMediaType } from "../utils/helpers";
-import { uploadMedia } from "./media";
+import { deleteMedia, uploadMedia } from "./media";
 
 // gönderi referansını alma fonksiyonu
 const postRef = (id) => doc(db, "tweets", id);
@@ -20,4 +29,41 @@ export const addPost = async (user, text, file) => {
   });
 };
 
-// todo: like özelliği yapılacak
+// kullanıcnın beğenisini aç/kapat
+export const toggleLike = (post, uid, isLiked) =>
+  updateDoc(postRef(post.id), { likes: isLiked ? arrayRemove(uid) : arrayUnion(uid) });
+
+// gönderiyi ve medyasını sil
+export const deletePost = async (post) => {
+  // firestore'dan döküman kaldır
+  await deleteDoc(postRef(post.id));
+  // storage'dan medya kaldır
+  await deleteMedia(post.content.media);
+};
+
+// gönderiyi güncelle: metin isteğe bağlı medya silme / yeni medya yükleme
+export const updatePost = async (post, text, file, removeMedia) => {
+  // güncellenicek veri
+  const data = {
+    "content.text": text,
+    updatedAt: serverTimestamp(),
+  };
+
+  // medya kaldırılacaksa:
+  if (removeMedia) {
+    // storage'dan dosyayı kaldır
+    await deleteMedia(post.content.media);
+    // gönderiyi güncelle
+    data["content.media"] = null;
+    data["content.mediaType"] = null;
+  }
+
+  // yeni medya yüklenicekse:
+  if (file) {
+    data["content.media"] = await uploadMedia(file);
+    data["content.mediaType"] = await getMediaType(file);
+  }
+
+  // gönderiyi güncelle
+  await updateDoc(postRef(post.id), data);
+};

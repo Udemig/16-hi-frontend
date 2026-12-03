@@ -1,5 +1,5 @@
 import { getUsername } from "../../utils/helpers";
-import { formatDistance } from "date-fns";
+import { formatDistanceStrict } from "date-fns";
 import { tr } from "date-fns/locale";
 import { MdEdit } from "react-icons/md";
 
@@ -8,7 +8,7 @@ const UserInfo = ({ post }) => {
   let date = post?.createdAt?.toDate();
 
   // oluşturulan tarih üzerinden ne kadar geçti
-  date = formatDistance(date || new Date(), new Date(), { addSuffix: true, locale: tr });
+  date = formatDistanceStrict(date || new Date(), new Date(), { addSuffix: true, locale: tr });
 
   return (
     <div className="flex items-center gap-2 whitespace-nowrap text-zinc-400">

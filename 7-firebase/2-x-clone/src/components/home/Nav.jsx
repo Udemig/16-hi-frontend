@@ -7,7 +7,7 @@ import UserAvatar from "../shared/UserAvatar";
 
 const Nav = ({ user }) => {
   return (
-    <nav className="flex flex-col justify-between items-end px-2 py-4 h-screen sticky-top-0">
+    <nav className="flex flex-col justify-between items-end px-2 py-4 h-screen sticky top-0">
       {/* üst kısım */}
       <div>
         <img src="x-logo.webp" alt="x-logo" className="w-14 mb-4" />

@@ -1,0 +1,223 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Firebase Quiz</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: tek sütunlu, tek soru odaklı quiz; üstte ilerleme, altta geri bildirim paneli. */
+:root {
+  --bg: #F5F3EE;
+  --surface: #FFFEFB;
+  --ink: #1C1B22;
+  --muted: #5E6270;
+  --line: #E1DDD3;
+  --accent: #C2410C;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #FBE3D7;
+  --ok: #176B43;
+  --ok-soft: #DDF3E7;
+  --bad: #A8261D;
+  --bad-soft: #FBE3E0;
+  --code-bg: #EEEAE1;
+  --font-display: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+  --font-body: "IBM Plex Sans", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17161C; --surface: #211F28; --ink: #EDEAE3; --muted: #A5A2AE; --line: #34313D;
+    --accent: #FF9F6E; --accent-ink: #17161C; --accent-soft: #3E2619;
+    --ok: #6FD3A0; --ok-soft: #14382A; --bad: #FF9A91; --bad-soft: #4A2220; --code-bg: #2C2A34;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17161C; --surface: #211F28; --ink: #EDEAE3; --muted: #A5A2AE; --line: #34313D;
+  --accent: #FF9F6E; --accent-ink: #17161C; --accent-soft: #3E2619;
+  --ok: #6FD3A0; --ok-soft: #14382A; --bad: #FF9A91; --bad-soft: #4A2220; --code-bg: #2C2A34;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.55; }
+.wrap { max-width: 760px; margin-inline: auto; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 20px; }
+header { display: flex; flex-direction: column; gap: 6px; }
+.kicker { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--font-display); font-size: clamp(30px, 6vw, 42px); line-height: 1.1; margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.9em; background: var(--code-bg); padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
+.progress { display: flex; flex-direction: column; gap: 8px; }
+.progress-row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s ease; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.topic { align-self: flex-start; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; background: var(--accent-soft); color: var(--accent); padding: 4px 10px; border-radius: 999px; }
+h2 { font-family: var(--font-display); font-size: clamp(22px, 4.2vw, 28px); line-height: 1.25; margin: 0; text-wrap: balance; }
+pre.snip { margin: 0; font-family: var(--font-mono); font-size: 15px; line-height: 1.6; background: var(--code-bg); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+.opts { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.opt { width: 100%; display: flex; gap: 14px; align-items: flex-start; text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer; }
+.opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.opt:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.opt:disabled { cursor: default; }
+.letter { flex: none; width: 28px; height: 28px; border-radius: 7px; background: var(--code-bg); display: grid; place-items: center; font-family: var(--font-mono); font-size: 14px; font-weight: 500; }
+.opt .txt { flex: 1; min-width: 0; padding-top: 2px; }
+.opt .tag { flex: none; font-size: 13px; font-weight: 600; padding-top: 4px; }
+.opt.ok { border-color: var(--ok); background: var(--ok-soft); }
+.opt.ok .letter { background: var(--ok); color: var(--surface); }
+.opt.ok .tag { color: var(--ok); }
+.opt.bad { border-color: var(--bad); background: var(--bad-soft); }
+.opt.bad .letter { background: var(--bad); color: var(--surface); }
+.opt.bad .tag { color: var(--bad); }
+.fb { border-radius: 10px; padding: 14px 16px; background: var(--code-bg); display: flex; flex-direction: column; gap: 4px; }
+.fb strong { font-size: 15px; }
+.fb.ok { background: var(--ok-soft); }
+.fb.ok strong { color: var(--ok); }
+.fb.bad { background: var(--bad-soft); }
+.fb.bad strong { color: var(--bad); }
+.fb p { margin: 0; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.btn { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 11px 20px; cursor: pointer; background: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+.hint { font-size: 13px; color: var(--muted); }
+.score { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.score b { font-family: var(--font-display); font-size: clamp(56px, 14vw, 84px); line-height: 1; font-variant-numeric: tabular-nums; }
+.score span { color: var(--muted); font-size: 20px; }
+.topics { display: flex; flex-direction: column; gap: 8px; }
+.trow { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: 4px 12px; align-items: center; }
+.trow .bar { grid-column: 1 / -1; height: 6px; }
+.trow span:last-child { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.trow .bar > i { background: var(--ok); }
+.missed { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.missed li { border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+.missed .q { font-weight: 600; }
+.missed .a { color: var(--ok); font-size: 15px; }
+.missed .e { color: var(--muted); font-size: 15px; }
+.h3 { font-family: var(--font-display); font-size: 20px; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+</style>
+
+<main class="wrap">
+  <header>
+    <span class="kicker">Firebase · Auth · Firestore · Storage</span>
+    <h1>Firebase Quiz</h1>
+    <p class="sub">27 soru. Firebase kurulumu, Authentication, Firestore, Storage, güvenlik ve genel kavramlar. İpucu: 1–4 tuşlarıyla cevapla, Enter ile ilerle.</p>
+  </header>
+  <section class="progress" aria-label="İlerleme">
+    <div class="progress-row"><span id="pcount">Soru 1 / 27</span><span id="pscore">Doğru: 0</span></div>
+    <div class="bar"><i id="pbar"></i></div>
+  </section>
+  <section id="stage" aria-live="polite"></section>
+</main>
+
+<script>
+const Q = [
+  { t: "Firebase genel", q: "Firebase nedir?", o: ["Google’ın React için yazdığı bir UI kütüphanesi", "Sadece bir NoSQL veritabanı servisi", "Kendi sunucunu yazmadan auth, veritabanı, dosya depolama gibi servisleri hazır sunan bir BaaS (Backend as a Service) platformu", "Node.js tabanlı bir web framework’ü"], a: 2, e: "Firebase bir BaaS’tir: backend’i sıfırdan yazmak yerine Authentication, Firestore, Storage gibi hazır servisleri SDK ile frontend’den kullanırız." },
+  { t: "Firebase genel", q: "`firebaseConfig` içindeki `apiKey` frontend koduna gömülüyor (biz `.env` ile veriyoruz). Bu anahtar gizli bir sunucu sırrı mıdır?", o: ["Evet, sızarsa herkes veritabanına tam erişir", "Hayır; projeyi tanımlayan bir kimliktir. Asıl koruma Authentication ve Security Rules ile sağlanır", "Evet, bu yüzden Firebase’i sadece backend’den kullanmak gerekir", "Hayır; Firebase’de güvenlik gerekmez"], a: 1, e: "Web apiKey’i bir sır değil, proje tanımlayıcısıdır. Verinin korunması için Security Rules ve Auth kullanılır. `.env` kullanmak iyi alışkanlık ama güvenliği sağlayan o değildir." },
+  { t: "Firebase genel", q: "Servisleri kullanabilmek için doğru kurulum hangisidir?", c: "const app = initializeApp(firebaseConfig);\nexport const auth = getAuth(app);\nexport const db = getFirestore(app);\nexport const storage = getStorage(app);", o: ["Her servis kendi config’ini ister, `initializeApp` gerekmez", "`initializeApp` her servis için ayrı ayrı çağrılmalıdır", "`getAuth`, `getFirestore`, `getStorage` yalnızca backend’de çalışır", "`initializeApp` bir kez çağrılır; dönen `app` ile her servisin referansı alınıp export edilir"], a: 3, e: "Uygulama bir kez `initializeApp` ile başlatılır. Her servis (`auth`, `db`, `storage`) bu `app` üzerinden alınır ve projede import edilerek kullanılır." },
+  { t: "Authentication", q: "Google ile giriş penceresini açıp kullanıcıyı giriş yaptırmak için hangi ikili kullanılır?", o: ["`signInWithPopup(auth, provider)` ve `new GoogleAuthProvider()`", "`signInWithEmailAndPassword(auth, email, password)`", "`createUserWithEmailAndPassword` ve `GoogleAuthProvider`", "`onAuthStateChanged(auth, provider)`"], a: 0, e: "`provider` olarak `GoogleAuthProvider` örneği oluşturulur, `signInWithPopup(auth, provider)` popup açar ve giriş yapan kullanıcıyı döndürür." },
+  { t: "Authentication", q: "`onAuthStateChanged(auth, callback)` ne işe yarar?", o: ["Kullanıcıyı çıkış yaptırır", "Oturum durumu (giriş/çıkış) değiştikçe çalışan bir dinleyici kurar; ilk açılışta da mevcut durumu bildirir", "Sadece kullanıcı ilk kez giriş yaptığında bir kez çalışır", "Kullanıcının şifresini doğrular"], a: 1, e: "Oturum durumuna abone olur: sayfa yenilense bile Firebase kayıtlı oturumu bulur ve callback’i kullanıcı (ya da `null`) ile çağırır." },
+  { t: "Authentication", q: "Protected bileşeninde `user` state’i neden `undefined` ile başlatılıyor?", c: "const [user, setUser] = useState(undefined); // undefined - null - object", o: ["`undefined` yazmak zorunludur, `null` Firebase’de hata verir", "Performansı artırır", "Üç durumu ayırmak için: `undefined` = henüz bilinmiyor (loader), `null` = oturum yok (login’e yönlendir), `object` = oturum açık", "`undefined`, kullanıcının admin olduğunu gösterir"], a: 2, e: "Firebase oturum durumunu asenkron bulur. `undefined` ile 'yükleniyor'u, `null` ile 'oturum yok'u ayırmazsak, sayfa yenilendiğinde oturumu açık kullanıcı bile kısa süreliğine login’e atılırdı." },
+  { t: "Authentication", q: "`onAuthStateChanged` bir fonksiyon döndürür. `useEffect` içinde bunu `return` etmek ne sağlar?", c: "useEffect(() => {\n  return onAuthStateChanged(auth, (user) => setUser(user));\n}, []);", o: ["Kullanıcıyı her render’da çıkış yaptırır", "Effect’i sonsuz döngüye sokar", "Hiçbir şey, return’ün etkisi yoktur", "Bileşen DOM’dan kaldırılırken aboneliği iptal eder (cleanup), böylece dinleyici açık kalmaz"], a: 3, e: "Bu fonksiyon `unsubscribe`’dır. Effect’ten return edilen fonksiyon bileşen kalkarken çalışır; dinleyici temizlenir ve bellek sızıntısı olmaz." },
+  { t: "Authentication", q: "E-posta/şifre ile kayıt akışı doğru sırayla hangisidir?", o: ["`signInWithEmailAndPassword` → `createUserWithEmailAndPassword`", "`createUserWithEmailAndPassword` → `sendEmailVerification(res.user)`", "`sendEmailVerification` → `signOut` → `createUserWithEmailAndPassword`", "`sendPasswordResetEmail` → `createUserWithEmailAndPassword`"], a: 1, e: "Hesap önce `createUserWithEmailAndPassword` ile oluşturulur, dönen `res.user` ile `sendEmailVerification` doğrulama maili gönderir." },
+  { t: "Authentication", q: "Giriş yapan kullanıcının `user.emailVerified` değeri `false` ise bunun anlamı nedir?", o: ["Kullanıcı e-postasındaki doğrulama bağlantısına henüz tıklamamıştır", "Şifre yanlış girilmiştir", "Hesap silinmiştir", "Kullanıcı Google ile giriş yapmıştır"], a: 0, e: "Giriş başarılı olsa bile e-posta doğrulanmamış olabilir. Projede bu durumda uyarı gösterip kullanıcıyı içeri almıyoruz (Protected’da `emailVerified === false` kontrolü)." },
+  { t: "Authentication", q: "Kullanıcıya şifre sıfırlama bağlantısı göndermek için hangi fonksiyon kullanılır?", o: ["`resetPassword(email)`", "`updatePassword(auth, email)`", "`sendPasswordResetEmail(auth, email)`", "`sendEmailVerification(auth)`"], a: 2, e: "`sendPasswordResetEmail(auth, email)` kullanıcının mailine sıfırlama linki yollar. Şifreyi biz görmeyiz, değiştirme işlemi Firebase’in sayfasında yapılır." },
+  { t: "Authentication", q: "Giriş/kayıt sırasında Firebase bir hata fırlattı. Hata türünü (ör. yanlış şifre, mail kullanımda) nasıl anlarız?", c: "} catch (error) {\n  toast.error(simplifyError(error.code));\n}", o: ["`error.status` değerine bakarız", "Hata her zaman aynı mesajı verir, ayırt edilemez", "`error.message`’ı olduğu gibi kullanıcıya gösteririz", "`error.code` ('auth/invalid-credential', 'auth/email-already-in-use' gibi) okunur ve kullanıcı dostu bir mesaja çevrilir"], a: 3, e: "Firebase hataları `code` alanı taşır. `simplifyError` bu kodu Türkçe, anlaşılır mesaja çevirir; ham hata metnini kullanıcıya göstermeyiz." },
+  { t: "Authentication", q: "Google ile girişin çalışması için Firebase konsolunda ne yapılmalıdır?", o: ["Hiçbir şey, kod yeterlidir", "Authentication → Sign-in method bölümünden Google sağlayıcısını etkinleştirmek (alan adı da yetkili domainler arasında olmalı)", "Firestore’da `users` koleksiyonu oluşturmak", "Storage bucket’ı public yapmak"], a: 1, e: "Sağlayıcı konsolda açılmazsa `signInWithPopup` hata verir. Yayına alınca sitenin domain’i de Authorized domains listesine eklenmelidir." },
+  { t: "Firestore", q: "Firestore’un veri modeli nasıldır?", o: ["Koleksiyonlar (collection) belgeleri (document) tutar; belgeler alan (field) içerir. NoSQL ve JSON benzeri yapıdır", "Tablolar ve satırlar halinde, SQL ile sorgulanır", "Tek bir büyük JSON dosyasıdır", "Anahtar-değer çiftlerinden oluşan düz bir listedir"], a: 0, e: "Collection ≈ tablo, document ≈ satır gibi düşünülebilir ama şemasızdır ve SQL yoktur. Belgeler iç içe nesne/dizi içerebilir." },
+  { t: "Firestore", q: "`addDoc(collection(db, 'messages'), {...})` ne yapar?", o: ["Var olan bir mesajı günceller", "Koleksiyondaki tüm belgeleri siler", "`messages` koleksiyonuna, Firestore’un otomatik ürettiği id ile yeni bir belge ekler", "Yalnızca veritabanını kurar"], a: 2, e: "`addDoc` otomatik id üretir. Kendi id’mizi vermek istersek `setDoc(doc(db, 'messages', id), ...)` kullanılır." },
+  { t: "Firestore", q: "Mesaja ve gönderiye `createdAt: serverTimestamp()` yazıyoruz. `new Date()` yerine neden bu?", o: ["`new Date()` Firestore’a yazılamaz", "Zaman sunucuda atanır; kullanıcıların cihaz saati yanlış olsa bile sıralama tutarlı kalır", "`serverTimestamp` verileri otomatik şifreler", "Daha az yer kaplar"], a: 1, e: "İstemci saatleri güvenilmez. Sunucu zamanı, tüm kullanıcılar için tek ve tutarlı bir sıralama kaynağı sağlar." },
+  { t: "Firestore", q: "Chat’te `onSnapshot` kullandık ama dönüş değerini `useEffect`’ten return etmedik. Oda değişince / bileşen kalkınca ne olur?", c: "useEffect(() => {\n  const q = query(collectionRef, where('room', '==', room), orderBy('createdAt', 'asc'));\n  onSnapshot(q, (snapshot) => { ... });\n}, [room]);", o: ["Firestore bağlantısı otomatik kapanır", "Hiçbir fark olmaz", "Hata fırlatır ve uygulama çöker", "Eski aboneliklar açık kalır; her oda değişiminde yeni bir dinleyici daha birikir (sızıntı). Dönen unsubscribe return edilmeli"], a: 3, e: "`onSnapshot` bir `unsubscribe` fonksiyonu döndürür. `return onSnapshot(...)` yazılırsa cleanup otomatik çalışır. Post listesinde bunu yaptık, chat’te unutmuştuk." },
+  { t: "Firestore", q: "`where('room', '==', room)` ile `orderBy('createdAt')` birlikte kullanılınca konsolda 'index gerekli' hatası ve bir link çıkar. Bunun sebebi nedir?", o: ["Farklı alanlarda filtre + sıralama için bileşik (composite) index gerekir; linke tıklayıp oluşturulur", "Firestore bağlantısı koptu", "Koleksiyon boş olduğu için", "`orderBy` yalnızca Storage’da çalışır"], a: 0, e: "Tek alanlı indexler otomatiktir. Farklı alanlarda `where` + `orderBy` kombinasyonu için bileşik index gerekir; hata mesajındaki link bunu bir tıkla oluşturur." },
+  { t: "Firestore", q: "Beğeni sistemini `likes` dizisi ile tuttuk. `arrayUnion(uid)` ve `arrayRemove(uid)` ne yapar?", c: "updateDoc(postRef(post.id), {\n  likes: isLiked ? arrayRemove(uid) : arrayUnion(uid),\n});", o: ["İkisi de diziyi tamamen sıfırlar", "`arrayUnion` her seferinde aynı elemanı tekrar ekler", "`arrayUnion` elemanı yoksa ekler (tekrar etmez), `arrayRemove` varsa çıkarır; diziyi önceden okumadan atomik güncelleme yapar", "Sadece Realtime Database’de çalışırlar"], a: 2, e: "Bu iki fonksiyon, tüm diziyi okuyup yeniden yazmadan güvenli güncelleme sağlar. Aynı kullanıcı iki kez beğeni ekleyemez." },
+  { t: "Firestore", q: "Gönderiyi güncellerken `'content.text': text` şeklinde noktalı anahtar kullandık. Bunun etkisi nedir?", c: "const data = { 'content.text': text, updatedAt: serverTimestamp() };\nawait updateDoc(postRef(post.id), data);", o: ["`content` alanı tamamen `{ text }` ile değiştirilir, media silinir", "Yalnızca iç içe `content` nesnesinin `text` alanı güncellenir; `media` ve `mediaType` yerinde kalır", "Firestore bu yazımı kabul etmez", "Yeni bir `content.text` adlı üst düzey alan oluşturulur"], a: 1, e: "Noktalı yol (dot notation) iç içe alanın yalnız bir kısmını günceller. `{ content: { text } }` yazsaydık tüm `content` nesnesi ezilirdi." },
+  { t: "Firestore", q: "`doc(db, 'tweets', id)` ifadesi ne döndürür?", o: ["Belgenin içindeki verinin kendisini", "Belgeye işaret eden bir referans; veri okumaz. Okumak/yazmak için `getDoc`, `updateDoc`, `deleteDoc` gibi fonksiyonlara verilir", "Koleksiyondaki tüm belgeleri", "Yeni bir belge oluşturur"], a: 1, e: "`doc()` ve `collection()` yalnızca referans üretir, ağ isteği atmaz. Asıl işlemi bu referansı alan fonksiyonlar yapar." },
+  { t: "Storage", q: "Kullanıcının seçtiği dosyayı Storage’a yükleyip adresini almak için doğru sıra hangisidir?", c: "const mediaRef = ref(storage, `post-media/${name}`);\n// ???", o: ["`addDoc(mediaRef, file)` → `getDoc(mediaRef)`", "`getDownloadURL(mediaRef)` → `uploadBytes(mediaRef, file)`", "`setDoc(mediaRef, file)` → `getStorageURL(mediaRef)`", "`await uploadBytes(mediaRef, file)` → `await getDownloadURL(mediaRef)`"], a: 3, e: "Önce referans oluşturulur, `uploadBytes` ile dosya yüklenir, ardından `getDownloadURL` ile herkese açık indirme adresi alınır." },
+  { t: "Storage", q: "Dosya yolu olarak `post-media/${crypto.randomUUID()}${file.name}` kullandık. UUID neden eklenir?", o: ["Aynı isimli iki dosya aynı yola yazılıp birbirinin üstüne geçmesin diye (yol benzersiz olmalı)", "Dosyayı şifrelemek için", "Yükleme hızını artırmak için", "Firebase UUID olmadan yüklemeyi reddeder"], a: 0, e: "Storage’da aynı yola yazmak eski dosyanın üzerine yazar. Benzersiz bir önek, 'resim.png' adlı iki kullanıcının dosyasının çakışmasını engeller." },
+  { t: "Storage", q: "Gönderideki fotoğraf/video için Firestore belgesine ne kaydederiz?", o: ["Dosyanın ham baytlarını (base64)", "Hiçbir şey, Storage kendiliğinden bağlar", "Dosyanın Storage’daki `downloadURL`’ini (ve türünü); dosyanın kendisi Storage’da durur", "Dosyanın bilgisayardaki yolunu"], a: 2, e: "Firestore büyük ikili veri için uygun değildir (belge boyutu sınırı vardır). Dosya Storage’a yüklenir, belgede yalnız URL ve `mediaType` saklanır." },
+  { t: "Storage", q: "Bir gönderiyi silerken `deleteDoc` ile belgeyi sildik. Medya dosyasıyla ilgili doğru yaklaşım hangisidir?", c: "await deleteDoc(postRef(post.id));\nawait deleteMedia(post.content.media);", o: ["Storage dosyası belgeyle birlikte otomatik silinir", "Dosyayı elle silmek imkansızdır", "Dosya kalsın, önemli değil", "Belge silinse de dosya Storage’da kalır; `deleteObject(ref(storage, url))` ile ayrıca silinmelidir, yoksa yetim dosya depolama maliyeti yaratır"], a: 3, e: "Firestore ve Storage ayrı servislerdir. Birini silmek ötekini silmez. `ref(storage, downloadURL)` ile URL’den doğrudan referans alınıp `deleteObject` çağrılır." },
+  { t: "Güvenlik", q: "Dropdown bileşeninde başkasının tweet’inde Sil butonunu gizledik (`if (post.user.id !== auth.currentUser.uid) return null`). Bu, başkasının tweet’ini silmeyi gerçekten engeller mi?", o: ["Evet, buton yoksa silme yapılamaz", "Evet, çünkü React koruma sağlar", "Hayır, gizlemek yalnızca arayüz düzenlemesidir; sunucu tarafında Security Rules ile `request.auth.uid == resource.data.user.id` gibi kural yazılmalıdır", "Hayır, ama Firebase bunu otomatik engeller"], a: 2, e: "Frontend kodu kullanıcının elindedir. Biri tarayıcı konsolundan `deleteDoc` çağırabilir. Gerçek yetki kontrolü Firestore/Storage Security Rules’ta yapılır." },
+  { t: "Genel", q: "Protected bileşeni `<Outlet context={user} />` döndürüyor. Alt sayfa (ör. Room, Home) bu `user`’a nasıl ulaşır?", o: ["`useOutletContext()` hook’u ile", "`useContext(user)` ile", "`props.user` ile, Router otomatik geçirir", "`localStorage.getItem('user')` ile"], a: 0, e: "React Router’da `Outlet`’e verilen `context`, alt route bileşenlerinde `useOutletContext()` ile okunur. Böylece her sayfada tekrar `onAuthStateChanged` kurmayız." },
+  { t: "Genel", q: "Hangisi doğrudur? (Chat ve X clone’da gördüklerimiz)", o: ["Kullanıcı verisini Auth tutar (uid, displayName, photoURL); mesaj ve tweet gibi uygulama verisi Firestore’da, dosyalar Storage’dadır", "Mesajlar Auth’ta, kullanıcılar Storage’da tutulur", "Firestore hem dosya hem kullanıcı yönetimi yapar", "Her servis için ayrı bir Firebase projesi açılması gerekir"], a: 0, e: "Üç servis ayrı işler yapar: Auth kimlik, Firestore yapılandırılmış veri, Storage dosya. Belgede `author.id` / `user.id` olarak Auth’taki `uid` saklanarak ikisi eşleştirilir." }
+];
+
+let list = Q.slice(), idx = 0, score = 0, answered = false, results = [];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const md = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+const L = ["A", "B", "C", "D"];
+
+function progress() {
+  $("pcount").textContent = "Soru " + Math.min(idx + 1, list.length) + " / " + list.length;
+  $("pscore").textContent = "Doğru: " + score;
+  $("pbar").style.width = (idx / list.length * 100) + "%";
+}
+
+function render() {
+  const q = list[idx];
+  answered = false;
+  progress();
+  $("stage").innerHTML =
+    '<div class="card"><span class="topic">' + esc(q.t) + '</span><h2>' + md(q.q) + '</h2>' +
+    (q.c ? '<pre class="snip">' + esc(q.c) + '</pre>' : '') + '<ul class="opts">' +
+    q.o.map((t, i) => '<li><button class="opt" data-i="' + i + '"><span class="letter">' + L[i] + '</span><span class="txt">' + md(t) + '</span><span class="tag"></span></button></li>').join("") +
+    '</ul><div id="fb"></div><div class="actions"><button class="btn" id="next" hidden></button><span class="hint" id="hint">Bir seçenek seç.</span></div></div>';
+  document.querySelectorAll(".opt").forEach((b) => b.addEventListener("click", () => pick(+b.dataset.i)));
+  $("next").addEventListener("click", next);
+}
+
+function pick(i) {
+  if (answered) return;
+  answered = true;
+  const q = list[idx], right = i === q.a;
+  if (right) score++;
+  results.push({ q, picked: i, right });
+  document.querySelectorAll(".opt").forEach((b) => {
+    const n = +b.dataset.i;
+    b.disabled = true;
+    if (n === q.a) { b.classList.add("ok"); b.querySelector(".tag").textContent = "Doğru cevap"; }
+    else if (n === i) { b.classList.add("bad"); b.querySelector(".tag").textContent = "Senin cevabın"; }
+  });
+  $("fb").innerHTML = '<div class="fb ' + (right ? "ok" : "bad") + '"><strong>' + (right ? "Doğru" : "Yanlış") + '</strong><p>' + md(q.e) + '</p></div>';
+  const nb = $("next");
+  nb.hidden = false;
+  nb.textContent = idx === list.length - 1 ? "Sonucu gör" : "Sonraki soru";
+  nb.focus();
+  $("hint").textContent = "";
+  $("pscore").textContent = "Doğru: " + score;
+}
+
+function next() {
+  idx++;
+  if (idx >= list.length) return finish();
+  render();
+}
+
+function finish() {
+  idx = list.length;
+  progress();
+  $("pcount").textContent = "Bitti";
+  const pct = Math.round(score / list.length * 100);
+  const topics = {};
+  results.forEach((r) => { const t = r.q.t; topics[t] = topics[t] || [0, 0]; topics[t][1]++; if (r.right) topics[t][0]++; });
+  const missed = results.filter((r) => !r.right);
+  const msg = pct >= 85 ? "Konu büyük ölçüde oturmuş." : pct >= 60 ? "İyi gidiyorsun. Yanlışları gözden geçir." : "Slaytlara bir daha göz at, sonra tekrar dene.";
+  $("stage").innerHTML =
+    '<div class="card"><div class="score"><b>' + score + '</b><span>/ ' + list.length + ' doğru (%' + pct + ')</span></div><p class="sub">' + msg + '</p>' +
+    '<h3 class="h3">Konulara göre</h3><div class="topics">' +
+    Object.keys(topics).map((t) => '<div class="trow"><span>' + esc(t) + '</span><span>' + topics[t][0] + ' / ' + topics[t][1] + '</span><div class="bar"><i style="width:' + (topics[t][0] / topics[t][1] * 100) + '%"></i></div></div>').join("") + '</div>' +
+    (missed.length ? '<h3 class="h3">Yanlış cevapların</h3><ul class="missed">' + missed.map((r) => '<li><span class="q">' + md(r.q.q) + '</span><span class="a">Doğru cevap: ' + md(r.q.o[r.q.a]) + '</span><span class="e">' + md(r.q.e) + '</span></li>').join("") + '</ul>' : '<p>Tüm soruları doğru yanıtladın.</p>') +
+    '<div class="actions"><button class="btn" id="again">Baştan başla</button>' + (missed.length ? '<button class="btn ghost" id="retry">Sadece yanlışları çöz</button>' : '') + '</div></div>';
+  $("again").addEventListener("click", () => start(Q.slice()));
+  if (missed.length) $("retry").addEventListener("click", () => start(missed.map((r) => r.q)));
+}
+
+function start(items) { list = items; idx = 0; score = 0; results = []; render(); }
+
+document.addEventListener("keydown", (e) => {
+  if (idx >= list.length) return;
+  if (!answered && e.key >= "1" && e.key <= "4") { pick(+e.key - 1); }
+  else if (answered && e.key === "Enter" && document.activeElement !== $("next")) { next(); }
+});
+
+start(Q.slice());
+</script>
+
+</body></html>

@@ -1,0 +1,58 @@
+@use "variables" as *;
+@use "mixins" as *;
+
+// Header
+header {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 100;
+  backdrop-filter: blur(16px);
+  background: rgba($background, 0.7);
+
+  .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 72px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: $font-display;
+    font-weight: 700;
+    font-size: 1.3rem;
+    letter-spacing: 0.2em;
+
+    // Logodaki küçük gezegen
+    &::before {
+      content: "";
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: $accent;
+      box-shadow: 0 0 0 4px rgba($accent, 0.2);
+    }
+  }
+
+  nav ul {
+    display: flex;
+    gap: 32px;
+
+    @include respond(mobile) {
+      gap: 20px;
+    }
+  }
+
+  nav a {
+    color: $muted;
+    font-size: 0.9rem;
+    transition: color 0.3s;
+
+    &:hover {
+      color: $text;
+    }
+  }
+}

@@ -1,0 +1,31 @@
+@use "variables" as *;
+
+// Kayan yazı
+.marquee {
+  overflow: hidden;
+  padding: 24px 0;
+  border-block: 1px solid $border;
+
+  .track {
+    display: flex;
+    gap: 48px;
+    width: max-content;
+    animation: slide 30s linear infinite;
+  }
+
+  span {
+    font-family: $font-display;
+    font-size: 2rem;
+    color: rgba($text, 0.3);
+
+    &:nth-child(odd) {
+      color: $accent;
+    }
+  }
+}
+
+@keyframes slide {
+  to {
+    transform: translateX(-50%);
+  }
+}

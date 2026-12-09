@@ -1,13 +1,27 @@
 import { screen, render } from "@testing-library/react";
 import Counter from "../components/Counter";
-import { expect } from "vitest";
+import { beforeEach, expect, test } from "vitest";
 import userEvent from "@testing-library/user-event";
 
+/*
+ ! beforeEach
+ * describe içindeki her testten önce çalışır.
+ * Her testte tekrar eden hazırlık kodunu (render, element seçme) buraya taşıyabiliriz.
+ * Diğerleri: afterEach (her testten sonra), beforeAll / afterAll (hepsinden önce/sonra 1 kez)
+ */
+
 describe("Counter Bileşeni", () => {
-  test("sayaç 0'dan başlar ve 'Azalt' butonu pasiftir", () => {
+  let user;
+
+  beforeEach(() => {
+    // kullanıcı oluştur
+    user = userEvent.setup();
+
     // bileşeni renderla
     render(<Counter />);
+  });
 
+  test("sayaç 0'dan başlar ve 'Azalt' butonu pasiftir", () => {
     // Birden fazla buton olduğu için name ile hangisini istediğimizi belirtiyoruz
     const decBtn = screen.getByRole("button", { name: "Azalt" });
 
@@ -17,12 +31,6 @@ describe("Counter Bileşeni", () => {
   });
 
   test("'Arttır'a tıklanınca sayaç artar ve 'Azalt' aktif olur", async () => {
-    // kullanıcı oluştur
-    const user = userEvent.setup();
-
-    // bileşeni renderla
-    render(<Counter />);
-
     // butonları al
     const incBtn = screen.getByRole("button", { name: "Arttır" });
     const decBtn = screen.getByRole("button", { name: "Azalt" });
@@ -36,5 +44,17 @@ describe("Counter Bileşeni", () => {
     expect(decBtn).not.toBeDisabled();
   });
 
-  // todo: azalt butonu
+  test("'Azalt'a tıklanınca sayaç azalır, 0'a gelince buton tekrar pasif olur", async () => {
+    // butonları al
+    const incBtn = screen.getByRole("button", { name: "Arttır" });
+    const decBtn = screen.getByRole("button", { name: "Azalt" });
+
+    // arttır azalt
+    await user.click(incBtn); // 1
+    await user.click(decBtn); // 0
+
+    // sayaç 0 mı ve buton inaktif mi?
+    expect(screen.getByText("0")).toBeInTheDocument();
+    expect(decBtn).toBeDisabled();
+  });
 });

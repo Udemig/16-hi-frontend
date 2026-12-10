@@ -21,3 +21,13 @@ export const getWorldSummary = async () => {
 
   return groupByIndicator(res.data[1]);
 };
+
+// bir göstergenin bütün ülkelerdeki son değeri (harita ve arama için)
+// key: "lifeExpectancy" gibi bizim kısa ismimiz
+export const getIndicatorMap = async (key) => {
+  const res = await api.get(`/country/all/indicator/${INDICATORS[key].id}`, {
+    params: { per_page: 400 },
+  });
+
+  return res.data[1];
+};

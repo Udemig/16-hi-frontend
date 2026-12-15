@@ -88,6 +88,10 @@
     fill: var(--color-stamp);
     cursor: pointer;
   }
+
+  .loader {
+    @apply animate-pulse rounded-2xl bg-paper-300;
+  }
 }
 
 @keyframes rise {

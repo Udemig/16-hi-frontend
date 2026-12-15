@@ -4,7 +4,7 @@ import { INDICATORS } from "./../../utils/indicators";
 
 const HoverCard = ({ name, data, indicatorKey }) => {
   return (
-    <div className="map-hover-card">
+    <div data-testid="hover-card" className="map-hover-card">
       <div className="flex items-center gap-2">
         {data && <img src={getFlagUrl(data.iso2)} className="flag" />}
         <p className="font-semibold">{data?.name ?? name}</p>

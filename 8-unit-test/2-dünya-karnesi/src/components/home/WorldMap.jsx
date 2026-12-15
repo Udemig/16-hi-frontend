@@ -12,8 +12,6 @@ const WorldMap = ({ indicator, countriesById }) => {
   const [hovered, setHovered] = useState(null);
   const navigate = useNavigate();
 
-  console.log(hovered);
-
   return (
     <div className="panel relative overflow-hidden">
       <ComposableMap projection="geoEqualEarth" projectionConfig={{ scale: 175, height: 440 }}>
@@ -29,10 +27,12 @@ const WorldMap = ({ indicator, countriesById }) => {
                   key={geo.rsmKey}
                   geography={geo}
                   className="map-country"
+                  aria-label={geo.properties.name}
                   style={{ "--fill": getCountryColor(indicator.steps, data?.value) }}
                   data-clickable={Boolean(data)}
                   onMouseEnter={() => setHovered({ name: geo.properties.name, id })}
                   onMouseLeave={() => setHovered(null)}
+                  onClick={() => data && navigate(`/country/${data.code}`)}
                 />
               );
             })
